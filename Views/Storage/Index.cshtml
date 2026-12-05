@@ -1,0 +1,8 @@
+@model StoragePage
+@* 読取可能なバケットを表示し、変更フォームは所有者にのみ表示する。権限はサーバーでも再確認する。 *@
+<h1>Object Storage</h1><form action="/Storage/Create" method="post">@Html.AntiForgeryToken()<label>Bucket name <input name="name" required></label><button>Create bucket</button></form>
+@foreach(var b in Model.Buckets){<section data-bucket="@b.Name"><h2>@b.Name</h2><p>@b.Owner · @(b.PublicRead?"Public read":"Private")</p>
+@if(b.Owner==Model.User){<form action="/Storage/Policy" method="post">@Html.AntiForgeryToken()<input name="bucket" type="hidden" value="@b.Name"><label>Public read <input type="checkbox" name="publicRead" value="true" checked="@b.PublicRead"></label><label>Additional reader <input name="reader" value="@b.Reader"></label><button>Save policy</button></form>
+<form action="/Storage/Upload" method="post" enctype="multipart/form-data">@Html.AntiForgeryToken()<input name="bucket" type="hidden" value="@b.Name"><label>Object key <input name="key" required></label><input name="file" type="file" required><button>Upload</button></form>}
+<table><tr><th>Key</th><th>Size (bytes)</th><th>Media type</th><th>Created UTC</th><th>Action</th></tr>@foreach(var o in Model.Objects.Where(o=>o.Bucket==b.Name)){<tr><td><a href="/Storage/Download/@o.Id">@o.Key</a></td><td>@o.Size</td><td>@o.MediaType</td><td>@o.CreatedUtc</td><td>@if(b.Owner==Model.User){<form action="/Storage/DeleteObject" method="post">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@o.Id"><button>Delete object</button></form>}</td></tr>}</table>
+@if(b.Owner==Model.User){<form action="/Storage/DeleteBucket" method="post">@Html.AntiForgeryToken()<input name="bucket" type="hidden" value="@b.Name"><button>Delete bucket</button></form>}</section>}

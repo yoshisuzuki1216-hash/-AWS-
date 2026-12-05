@@ -1,0 +1,6 @@
+@model CloudStore
+@* Kind に応じて同じ画面を VPC・サブネット・セキュリティグループの一覧に使う。公開状態は現在の経路から求める。 *@
+@{var k=(string)ViewBag.Kind;}
+<p><a href="/Routing">Internet Gateways / Route Tables / Subnet Associations</a></p>
+@if(k=="sgs"){<nav aria-label="Inbound rules">Inbound Rules: @foreach(var sg in Model.SecurityGroups){<a href="/Network/Rules/@sg.Id">@sg.Name (@sg.Id)</a> }</nav>}
+<h1>@(k=="vpcs"?"VPC":k=="subnets"?"Subnets":"Security Groups")</h1><form method="post" action="/Network/Create" class="gridform">@Html.AntiForgeryToken()<input type="hidden" name="kind" value="@k"><input name="name" placeholder="Name" required>@if(k!="sgs"){<input name="cidr" placeholder="CIDR" required>}@if(k!="vpcs"){<select name="vpcId">@foreach(var x in Model.Vpcs){<option value="@x.Id">@x.Name</option>}</select>}<button>Create</button></form><table>@if(k=="vpcs"){@foreach(var x in Model.Vpcs){<tr><td>@x.Id</td><td>@x.Name</td><td>@x.Cidr</td></tr>}}else if(k=="subnets"){@foreach(var x in Model.Subnets){<tr><td>@x.Id</td><td>@x.Name</td><td>@x.Cidr</td><td>@(Model.Resolve(x.Id,x.VpcId).IsPublic?"Public":"Private")</td><td>@x.VpcId</td></tr>}}else{@foreach(var x in Model.SecurityGroups){<tr><td>@x.Id</td><td>@x.Name</td><td>@x.VpcId</td></tr>}}</table>

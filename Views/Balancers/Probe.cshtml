@@ -1,0 +1,7 @@
+@model AlbProbe
+@* 模擬リクエストの転送先、応答内容、条件ごとの判定を表示する。 *@
+<h1>ALB HTTP response</h1>
+<p>Target: <strong id="target">@Model.TargetId</strong></p>
+@if(Model.Content!=null){<pre id="response">@Model.Content</pre>}else{<h2>Web Access Failed</h2>}
+<table><tr><th>Condition</th><th>Status</th><th>Reason</th></tr>@foreach(var c in Model.Checks){<tr><th>@c.Name</th><td>@(c.Allowed?"OK":"BLOCKED")</td><td>@(c.Allowed?"":c.Reason)</td></tr>}</table>
+<p><a href="/Balancers">Back to Load Balancing</a></p>

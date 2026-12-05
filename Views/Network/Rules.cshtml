@@ -1,0 +1,12 @@
+@model SecurityGroup
+@* 指定グループの受信ルールを編集する。TCP ポートと CIDR の妥当性はサーバーで検証する。 *@
+<h1>Inbound Rules · @Model.Name</h1>
+<p>@Model.Id · VPC: @Model.VpcId</p>
+<p>ルールがなければ外部からの接続は許可されません。Open Web Page の仮想接続元: @WebAccess.ClientIp</p>
+<form method="post" action="/Network/AddRule/@Model.Id" class="gridform">@Html.AntiForgeryToken()
+<label>Type <select name="type"><option>SSH</option><option>HTTP</option><option>HTTPS</option><option>Custom TCP</option></select></label>
+<label>Port (Custom TCP only) <input name="port" type="number" min="1" max="65535"></label>
+<label>Source CIDR <input name="source" value="0.0.0.0/0" required></label><button>Add rule</button></form>
+<table><tr><th>Type</th><th>TCP Port</th><th>Source CIDR</th><th>Action</th></tr>
+@foreach(var rule in Model.Rules){<tr><td>@rule.Type</td><td>@rule.Port</td><td>@rule.Source</td><td><form method="post" action="/Network/DeleteRule/@Model.Id">@Html.AntiForgeryToken()<input name="ruleId" type="hidden" value="@rule.Id"><button>Delete</button></form></td></tr>}
+</table>

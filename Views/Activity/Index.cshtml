@@ -1,0 +1,3 @@
+@model CloudStore
+@* CloudStore が新しい順に読み込んだ操作履歴を表示する。 *@
+<h1>Activity Logs</h1><table><tr><th>Time</th><th>User</th><th>Resource</th><th>Action</th></tr>@foreach(var x in Model.Logs){<tr><td>@x.At</td><td>@x.User</td><td>@x.Resource</td><td>@x.Action</td></tr>}</table>

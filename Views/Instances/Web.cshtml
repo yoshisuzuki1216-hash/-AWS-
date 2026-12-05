@@ -1,0 +1,21 @@
+@model WebAccess
+@* 疎通失敗時は条件別の理由、成功時は仮想ファイルの静的プレビューを表示する。 *@
+@if(Model.Html is null){
+<h1>Web Access Failed</h1><p>仮想接続元: @WebAccess.ClientIp · HTTP TCP/80</p>
+<table><tr><th>条件</th><th>状態</th><th>理由</th></tr>
+@foreach(var check in Model.Checks){<tr><th>@check.Name</th><td>@(check.Allowed?"OK":"BLOCKED")</td><td>@(check.Allowed?"":check.Reason)</td></tr>}
+</table>
+}else{
+<h1>Web Page</h1><p>Instance: @Model.InstanceId · 静的 HTML プレビュー</p>
+<iframe title="Instance web page" sandbox="" referrerpolicy="no-referrer" style="width:100%;min-height:320px;background:white"></iframe>
+<textarea id="page-source" hidden>@Model.Html</textarea>
+<script>
+// 不活性なテンプレートから許可済みの静的要素とテキストだけをコピーする。属性や URL、スクリプトは引き継がない。
+const source=document.createElement('template');source.innerHTML=document.querySelector('#page-source').value;
+const allowed=new Set('h1 h2 h3 h4 h5 h6 p br hr div span b strong i em u s small section main article header footer blockquote pre code ul ol li dl dt dd table thead tbody tr th td'.split(' '));
+function copy(src,dst){for(const node of src.childNodes){if(node.nodeType===Node.TEXT_NODE){dst.append(document.createTextNode(node.data));continue;}if(node.nodeType!==Node.ELEMENT_NODE||['SCRIPT','STYLE','TITLE','TEMPLATE','NOSCRIPT'].includes(node.tagName))continue;
+ const name=node.localName;if(!allowed.has(name)){copy(node,dst);continue;}const item=document.createElement(name);dst.append(item);copy(node,item);}}
+const page=document.createElement('div');copy(source.content,page);document.querySelector('iframe').srcdoc=page.innerHTML;
+</script>
+}
+<p><a href="/Instances/Detail/@Model.InstanceId">Back to Instance</a></p>

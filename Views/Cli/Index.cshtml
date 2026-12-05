@@ -1,0 +1,15 @@
+@model Instance
+@* コマンド出力には仮想ファイルの内容も入るため、HTML として解釈せず textContent で表示する。 *@
+<h1>Browser CLI · @Model.Name</h1>@Html.AntiForgeryToken()
+<div class="terminal"><div id="output">Welcome to Local Cloud Lab. Type "help".</div><span id="prompt">@($"learner@{Model.Name}:{Model.Cwd}$")</span> <input id="cmd" data-url="/Cli/Execute/@Model.Id" aria-label="Command" autofocus></div>
+<script>
+const c=document.querySelector('#cmd'), p=document.querySelector('#prompt'), output=document.querySelector('#output');
+function line(value){const row=document.createElement('div');row.textContent=value;output.append(row);}
+// IME 変換中は送信せず、応答が返るまで入力を無効にしてコマンド順序を保つ。
+c.onkeydown=async e=>{if(e.key!=='Enter'||e.isComposing||!c.value.trim())return;
+ const command=c.value;c.disabled=true;c.value='';line(p.textContent+' '+command);
+ try{const r=await fetch(c.dataset.url,{method:'POST',headers:{'Content-Type':'application/json','RequestVerificationToken':document.querySelector('[name=__RequestVerificationToken]').value},body:JSON.stringify({command})});
+ if(!r.ok||r.redirected){line('Session or instance unavailable ('+r.status+'). Reopen the console.');return;}
+ const j=await r.json();if(command.trim()==='clear')output.replaceChildren();else line(j.output);p.textContent=j.prompt;
+ }catch{line('Connection failed.');}finally{c.disabled=false;c.focus();}};
+</script>

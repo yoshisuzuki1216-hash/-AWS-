@@ -1,0 +1,3 @@
+@model CloudStore
+@* リクエスト時点の CloudStore から件数とインスタンス一覧を表示する。 *@
+<h1>Dashboard</h1><div class="cards"><div><b>@Model.Instances.Count</b><span>Instances</span></div><div><b>@Model.Instances.Count(x=>x.State=="Running")</b><span>Running</span></div><div><b>@Model.Vpcs.Count</b><span>VPCs</span></div><div><b>@Model.SecurityGroups.Count</b><span>Security Groups</span></div></div><h2>Recent resources</h2><table><tr><th>Instance</th><th>State</th><th>Private IP</th></tr>@foreach(var i in Model.Instances){<tr><td><a href="/Instances/Detail/@i.Id">@i.Name</a></td><td>@i.State</td><td>@i.PrivateIp</td></tr>}</table>

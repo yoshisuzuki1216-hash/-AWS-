@@ -1,0 +1,22 @@
+@model CloudStore
+@* 同一 VPC の IGW・NAT とサブネットを経路の候補にする。ローカル経路は削除操作を表示しない。 *@
+<h1>VPC Routing</h1>
+<a href="/Edge">NAT Gateways / Elastic IPs / Network ACLs</a>
+<h2>Internet Gateways</h2>
+<form action="/Routing/Gateway" method="post">@Html.AntiForgeryToken()<input name="name" placeholder="Name" required><button>Create Internet Gateway</button></form>
+<table><tr><th>Name</th><th>Internet Gateway ID</th><th>State</th><th>Attached VPC</th><th>Actions</th></tr>
+@foreach(var g in Model.Gateways){var a=Model.Attachments.Find(x=>x.GatewayId==g.Id);
+<tr data-gateway="@g.Id"><td>@g.Name</td><td>@g.Id</td><td>@(a==null?"Detached":"Attached")</td><td>@(a?.VpcId??"—")</td><td>
+@if(a==null){<form action="/Routing/Attach" method="post">@Html.AntiForgeryToken()<input type="hidden" name="gatewayId" value="@g.Id"><select name="vpcId" required>@foreach(var v in Model.Vpcs.Where(v=>!Model.Attachments.Any(a=>a.VpcId==v.Id))){<option value="@v.Id">@v.Name (@v.Id)</option>}</select><button>Attach</button></form>
+<form action="/Routing/DeleteGateway" method="post">@Html.AntiForgeryToken()<input type="hidden" name="gatewayId" value="@g.Id"><button>Delete gateway</button></form>}
+else{<form action="/Routing/Detach" method="post">@Html.AntiForgeryToken()<input type="hidden" name="gatewayId" value="@g.Id"><button>Detach</button></form>}
+</td></tr>}
+</table>
+<h2>Route Tables</h2>
+<form method="post" action="/Routing/Table">@Html.AntiForgeryToken()<input name="name" placeholder="Name" required><select name="vpcId">@foreach(var v in Model.Vpcs){<option value="@v.Id">@v.Name (@v.Id)</option>}</select><button>Create Route Table</button></form>
+@foreach(var t in Model.Tables){<section data-table="@t.Id"><h3>@t.Name · @t.Id</h3><p>VPC: @t.VpcId</p>
+<table><tr><th>Destination</th><th>Target</th><th>Action</th></tr>@foreach(var r in Model.Routes.Where(x=>x.TableId==t.Id)){<tr><td>@r.Destination</td><td>@(r.GatewayId??r.NatId??"local")</td><td>@if(r.GatewayId!=null||r.NatId!=null){<form action="/Routing/DeleteRoute" method="post">@Html.AntiForgeryToken()<input type="hidden" name="tableId" value="@t.Id"><input type="hidden" name="destination" value="@r.Destination"><button>Delete route</button></form>}</td></tr>}</table>
+<form action="/Routing/AddRoute" method="post">@Html.AntiForgeryToken()<input type="hidden" name="tableId" value="@t.Id"><input name="destination" placeholder="0.0.0.0/0" required><select name="gatewayId" required>@foreach(var g in Model.Attachments.Where(x=>x.VpcId==t.VpcId)){<option>@g.GatewayId</option>}@foreach(var n in Model.Nats.Where(x=>x.VpcId==t.VpcId)){<option>@n.Id</option>}</select><button>Add route</button></form>
+<h4>Subnet Associations</h4>
+@foreach(var a in Model.Associations.Where(x=>x.TableId==t.Id)){<form action="/Routing/Disassociate" method="post">@Html.AntiForgeryToken()<input type="hidden" name="subnetId" value="@a.SubnetId">@a.SubnetId <button>Disassociate</button></form>}
+<form action="/Routing/Associate" method="post">@Html.AntiForgeryToken()<input type="hidden" name="tableId" value="@t.Id"><select name="subnetId" required>@foreach(var sub in Model.Subnets.Where(x=>x.VpcId==t.VpcId)){<option value="@sub.Id">@sub.Name (@sub.Id)</option>}</select><button>Associate / replace</button></form></section>}

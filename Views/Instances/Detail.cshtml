@@ -1,0 +1,46 @@
+@model Instance
+@* 状態に応じて操作候補を切り替える。直接送信された操作の状態検証はコントローラーが行う。 *@
+<h1>@Model.Name</h1><p class="state">● @Model.State</p><div class="actions">
+<a class="button" href="/Instances/Web/@Model.Id">Open Web Page</a>
+@if(Model.State=="Running"){<a class="button" href="/Cli/Index/@Model.Id">Connect CLI</a>}
+@foreach(var op in Model.State=="Running" ? new[]{"stop","reboot","terminate"} : new[]{"start","terminate"}){<form method="post" action="/Instances/Action">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id"><input type="hidden" name="op" value="@op"><button>@op</button></form>}</div>
+<table><tr><th>Instance ID</th><td>@Model.Id</td></tr><tr><th>OS</th><td>@Model.Os</td></tr><tr><th>Type</th><td>@Model.Type</td></tr><tr><th>Private IP</th><td>@Model.PrivateIp</td></tr><tr><th>Public IP</th><td>@Model.PublicIp</td></tr><tr><th>VPC</th><td>@Model.VpcId</td></tr><tr><th>Subnet</th><td>@Model.SubnetId</td></tr><tr><th>Security Group</th><td>@Model.SecurityGroupId</td></tr><tr><th>Packages</th><td>@string.Join(", ",Model.Packages)</td></tr></table>
+
+<section>
+	<h2>SSH Connection</h2>
+	@if (Model.SshPort is null)
+	{
+		<p>SSH port is not assigned.</p>
+	}
+	else if (Model.State == "Stopped")
+	{
+		<p>Port: @Model.SshPort</p>
+		<p>SSH is unavailable while this instance is stopped.</p>
+	}
+	else
+	{
+		<table>
+			<tr><th>Host</th><td>127.0.0.1</td></tr>
+			<tr><th>Port</th><td>@Model.SshPort</td></tr>
+			<tr><th>Username</th><td>cloud-user</td></tr>
+			<tr><th>Authentication</th><td>Password</td></tr>
+		</table>
+		<h3>Connection Command:</h3>
+		<code>ssh cloud-user@127.0.0.1 -p @Model.SshPort</code>
+		<h3>Tera Term:</h3>
+		<p>Host: 127.0.0.1</p>
+		<p>Port: @Model.SshPort</p>
+		<p>Service: SSH2</p>
+	}
+</section>
+
+<section>
+	<h2>Set SSH Password</h2>
+	<form method="post" action="/Instances/SetSshPassword">
+		@Html.AntiForgeryToken()
+		<input type="hidden" name="id" value="@Model.Id">
+		<label>New Password<input type="password" name="newPassword" required minlength="8" autocomplete="new-password"></label>
+		<label>Confirm Password<input type="password" name="confirmPassword" required minlength="8" autocomplete="new-password"></label>
+		<button type="submit">Set SSH Password</button>
+	</form>
+</section>
