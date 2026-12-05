@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+	<PropertyGroup><DefaultItemExcludes>$(DefaultItemExcludes);tests/**;App_Data/**</DefaultItemExcludes></PropertyGroup>
+  <ItemGroup>
+	<PackageReference Include="Microsoft.DevTunnels.Ssh" Version="3.12.42" />
+	<PackageReference Include="Microsoft.DevTunnels.Ssh.Tcp" Version="3.12.42" />
+	<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.34" />
+	<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.34" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+	<None Update="scripts\Start-LocalCloudLab.ps1" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CopyDistributionLauncher" AfterTargets="Publish">
+	<Copy SourceFiles="$(MSBuildProjectDirectory)\scripts\Start-LocalCloudLab.ps1" DestinationFiles="$(PublishDir)Start-LocalCloudLab.ps1" />
+  </Target>
+</Project>
